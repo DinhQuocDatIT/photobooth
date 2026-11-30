@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #a43073;
+  --color-primary-container: #f472b6;
+  --color-primary-fixed: #ffd8e7;
+  --color-secondary: #7b41b4;
+  --color-secondary-fixed: #f0dbff;
+  --color-surface: #f8f9ff;
+  --color-surface-container: #e6eeff;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-surface: #0d1c2f;
+  --color-on-surface-variant: #544249;
+  --font-cute: "Quicksand", sans-serif;
+}
+
+body {
+  font-family: "Quicksand", sans-serif;
+  background-color: var(--color-surface);
+  overscroll-behavior: none;
+}
+
+/* Ẩn scrollbar cho đẹp */
+::-webkit-scrollbar {
+  display: none;
+}
