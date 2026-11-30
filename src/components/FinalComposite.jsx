@@ -127,31 +127,6 @@ export default function FinalComposite({
     };
   }, [timelapseUrl]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!chosenPhotos.length) return;
-      setRendering(true);
-      try {
-        const dataUrl = await composite(
-          chosenPhotos,
-          activeTemplate,
-          "natural",
-        );
-        if (!cancelled) {
-          setExportUrl(dataUrl);
-        }
-      } catch {
-        // Bỏ qua nếu ảnh chưa sẵn sàng
-      } finally {
-        if (!cancelled) setRendering(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [chosenPhotos, activeTemplate]);
-
   const currentTheme = STICKER_THEMES[themeIdx] || STICKER_THEMES[0];
   const currentFrameColor =
     FRAME_COLORS.find((c) => c.key === frameColor) || FRAME_COLORS[0];
@@ -166,6 +141,32 @@ export default function FinalComposite({
     const ss = String(d.getSeconds()).padStart(2, "0");
     return `${yyyy}.${mm}.${dd} ${hh}:${min}:${ss}`;
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!chosenPhotos.length) return;
+      setRendering(true);
+      try {
+        const dataUrl = await composite(chosenPhotos, activeTemplate, {
+          filter: "natural",
+          frameColor,
+          theme: currentTheme,
+          timestamp: timestampLabel,
+        });
+        if (!cancelled) {
+          setExportUrl(dataUrl);
+        }
+      } catch {
+        // Bỏ qua nếu ảnh chưa sẵn sàng
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [chosenPhotos, activeTemplate, frameColor, currentTheme, timestampLabel]);
 
   const handleShare = async () => {
     try {

@@ -149,25 +149,25 @@ export default function CameraView({ onDone, onChangeTemplate }) {
             </div>
 
             {/* Top Badges Overlay */}
-            <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-20 pointer-events-none">
+            <div className="absolute top-4 left-4 right-4 sm:top-5 sm:left-5 sm:right-5 flex items-center justify-between z-20 pointer-events-none">
               {/* Shot Counter Badge */}
-              <div className="px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-md flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
+              <div className="px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-md shadow-md flex items-center gap-1.5 sm:gap-2">
+                <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
                   <span
                     className={`absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 ${
                       running ? "animate-ping" : ""
                     }`}
                   />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-primary" />
                 </span>
-                <span className="text-lg text-primary font-bold tracking-tight">
+                <span className="text-xs sm:text-lg text-primary font-bold tracking-tight tabular-nums">
                   {running
-                    ? `Tấm thứ ${shotIndex}/8`
+                    ? `${shotIndex}/8`
                     : isCompleted
-                      ? "Hoàn tất 8/8"
-                      : "Sẵn sàng 0/8"}
+                      ? "8/8"
+                      : `${photos.length}/8`}
                 </span>
-                <span className="text-xs uppercase tracking-wider font-semibold text-on-surface-variant bg-surface-container-high px-2.5 py-0.5 rounded-full">
+                <span className="hidden sm:inline-block text-xs uppercase tracking-wider font-semibold text-on-surface-variant bg-surface-container-high px-2.5 py-0.5 rounded-full">
                   Auto-snap
                 </span>
               </div>

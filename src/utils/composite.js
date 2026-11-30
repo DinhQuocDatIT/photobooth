@@ -1,3 +1,10 @@
+const FRAME_BG_MAP = {
+  white: "#ffffff",
+  pink: "#ffd8e7",
+  lilac: "#f0dbff",
+  butter: "#ede3b8",
+};
+
 // Hàm vẽ ảnh cắt cúp (cover) để không bị méo
 const drawImageCover = (ctx, img, x, y, w, h) => {
   const imgRatio = img.width / img.height;
@@ -20,11 +27,137 @@ const drawImageCover = (ctx, img, x, y, w, h) => {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 };
 
+// Vẽ trái tim pastel trên canvas
+const drawHeartSticker = (ctx, cx, cy, size, color) => {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const topCurve = size * 0.3;
+  ctx.moveTo(0, topCurve);
+  ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurve);
+  ctx.bezierCurveTo(
+    -size / 2,
+    (size + topCurve) / 2,
+    0,
+    (size + topCurve) / 1.35,
+    0,
+    size,
+  );
+  ctx.bezierCurveTo(
+    0,
+    (size + topCurve) / 1.35,
+    size / 2,
+    (size + topCurve) / 2,
+    size / 2,
+    topCurve,
+  );
+  ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurve);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+};
+
+// Vẽ ngôi sao lấp lánh trên canvas
+const drawStarSticker = (ctx, cx, cy, outerR, innerR, color) => {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const innerAngle = outerAngle + Math.PI / 5;
+    if (i === 0) {
+      ctx.moveTo(Math.cos(outerAngle) * outerR, Math.sin(outerAngle) * outerR);
+    } else {
+      ctx.lineTo(Math.cos(outerAngle) * outerR, Math.sin(outerAngle) * outerR);
+    }
+    ctx.lineTo(Math.cos(innerAngle) * innerR, Math.sin(innerAngle) * innerR);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+};
+
+// Vẽ tai mèo cute trên canvas
+const drawCatEarsSticker = (ctx, cx, cy, size, color) => {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = color;
+
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.9, size * 0.25);
+  ctx.lineTo(-size * 0.7, -size * 0.65);
+  ctx.lineTo(-size * 0.12, -size * 0.05);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(size * 0.9, size * 0.25);
+  ctx.lineTo(size * 0.7, -size * 0.65);
+  ctx.lineTo(size * 0.12, -size * 0.05);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+};
+
+// Vẽ lớp sticker theo theme lên từng ô ảnh
+const drawSlotStickers = (ctx, x, y, w, h, slotIdx, theme) => {
+  if (!theme) return;
+
+  if (theme.showCat) {
+    const earX =
+      slotIdx === 0 || slotIdx === 3
+        ? x + w * 0.5
+        : slotIdx === 1
+          ? x + w * 0.78
+          : x + w * 0.22;
+    const earY = y + h * 0.11;
+    drawCatEarsSticker(ctx, earX, earY, Math.min(w, h) * 0.16, "#f472b6");
+  }
+
+  if (theme.showHeart) {
+    const hX = slotIdx === 0 || slotIdx === 2 ? x + w * 0.86 : x + w * 0.16;
+    const hY =
+      slotIdx === 0
+        ? y + h * 0.18
+        : slotIdx === 1 || slotIdx === 3
+          ? y + h * 0.82
+          : y + h * 0.52;
+    drawHeartSticker(
+      ctx,
+      hX,
+      hY,
+      Math.min(w, h) * 0.11,
+      slotIdx % 2 === 0 ? "#fb7185" : "#c084fc",
+    );
+  }
+
+  if (theme.showStar) {
+    const sX = slotIdx === 0 || slotIdx === 1 ? x + w * 0.15 : x + w * 0.85;
+    const sY = slotIdx === 0 || slotIdx === 2 ? y + h * 0.82 : y + h * 0.18;
+    const rOuter = Math.min(w, h) * 0.075;
+    drawStarSticker(ctx, sX, sY, rOuter, rOuter * 0.45, "#fbbf24");
+  }
+};
+
 export async function composite(
   photos,
   template = "strip",
-  filter = "natural",
+  filterOrOptions = "natural",
 ) {
+  const isObjectOpts =
+    typeof filterOrOptions === "object" && filterOrOptions !== null;
+  const filter = isObjectOpts
+    ? filterOrOptions.filter || "natural"
+    : filterOrOptions || "natural";
+  const frameColor = isObjectOpts
+    ? filterOrOptions.frameColor || "white"
+    : "white";
+  const theme = isObjectOpts ? filterOrOptions.theme : null;
+  const customTimestamp = isObjectOpts ? filterOrOptions.timestamp : null;
+
   const loadImg = (src) =>
     new Promise((res) => {
       const im = new Image();
@@ -78,7 +211,8 @@ export async function composite(
   const isStrip = template === "strip";
   const pad = 40;
   const gap = 16;
-  const dateStr = new Date().toLocaleDateString("vi-VN");
+  const dateStr = customTimestamp || new Date().toLocaleDateString("vi-VN");
+  const bgHex = FRAME_BG_MAP[frameColor] || "#ffffff";
 
   // ================= TEMPLATE STRIP =================
   if (isStrip) {
@@ -92,7 +226,7 @@ export async function composite(
     canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // 1. Nền trắng sữa
+    // 1. Nền ngoài
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
 
@@ -103,20 +237,21 @@ export async function composite(
     ctx.fillStyle = grad;
     ctx.fillRect(10, 10, W - 20, H - 20);
 
-    // 3. Nền trắng bên trong
-    ctx.fillStyle = "#ffffff";
+    // 3. Nền khung bên trong theo màu đã chọn
+    ctx.fillStyle = bgHex;
     ctx.fillRect(20, 20, W - 40, H - 40);
 
-    // 4. Vẽ 4 ảnh
+    // 4. Vẽ 4 ảnh + sticker
     imgs.forEach((im, i) => {
       const y = 40 + i * (imgH + gap);
-      // Bo góc ảnh
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(pad, y, imgW, imgH, 16);
       ctx.clip();
       drawImageCover(ctx, im, pad, y, imgW, imgH);
       ctx.restore();
+
+      drawSlotStickers(ctx, pad, y, imgW, imgH, i, theme);
     });
 
     // 5. Chữ bên dưới
@@ -143,7 +278,7 @@ export async function composite(
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // Nền
+  // Nền ngoài
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
 
@@ -153,7 +288,8 @@ export async function composite(
   ctx.fillStyle = grad;
   ctx.fillRect(10, 10, W - 20, H - 20);
 
-  ctx.fillStyle = "#ffffff";
+  // Nền khung bên trong theo màu đã chọn
+  ctx.fillStyle = bgHex;
   ctx.fillRect(20, 20, W - 40, H - 40);
 
   imgs.forEach((im, i) => {
@@ -168,6 +304,8 @@ export async function composite(
     ctx.clip();
     drawImageCover(ctx, im, x, y, imgW, imgH);
     ctx.restore();
+
+    drawSlotStickers(ctx, x, y, imgW, imgH, i, theme);
   });
 
   ctx.fillStyle = "#7b41b4"; // secondary
