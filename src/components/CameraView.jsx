@@ -22,7 +22,6 @@ export default function CameraView({ onDone, onChangeTemplate }) {
   const [countdown, setCountdown] = useState(null);
   const [shotIndex, setShotIndex] = useState(0); // 0: chưa chụp, 1..8: đang chụp tấm thứ i
   const [running, setRunning] = useState(false);
-  const [isFlash, setIsFlash] = useState(false);
   const [statusError, setStatusError] = useState("");
 
   const cancelRef = useRef(false);
@@ -76,16 +75,13 @@ export default function CameraView({ onDone, onChangeTemplate }) {
         if (cancelRef.current) return;
         setCountdown(null);
 
-        setIsFlash(true);
         const img = capture();
         if (img) {
           capturedList.push(img);
           setPhotos([...capturedList]);
         }
 
-        await wait(150);
-        setIsFlash(false);
-        await wait(650);
+        await wait(800);
       }
 
       let blob = null;
@@ -129,13 +125,6 @@ export default function CameraView({ onDone, onChangeTemplate }) {
         <div className="lg:col-span-8 flex flex-col gap-5">
           {/* 4:3 Rounded Viewport Shell */}
           <div className="relative aspect-[4/3] w-full rounded-[3rem] overflow-hidden shadow-[0_25px_60px_rgba(244,114,182,0.22)] bg-black border-4 border-white">
-            {/* Flash Light Overlay */}
-            <div
-              className={`absolute inset-0 bg-white pointer-events-none z-40 transition-opacity duration-150 ${
-                isFlash ? "opacity-90" : "opacity-0"
-              }`}
-            />
-
             {/* Live Camera Video Feed */}
             <div className="relative w-full h-full overflow-hidden">
               <video
@@ -190,22 +179,23 @@ export default function CameraView({ onDone, onChangeTemplate }) {
               </div>
             </div>
 
-            {/* Center Big Countdown Badge */}
+            {/* Center Countdown Number Only */}
             {countdown !== null && (
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-                <div className="relative flex items-center justify-center">
-                  {/* Pulsing Halo Circle */}
-                  <div className="absolute w-36 h-36 rounded-full bg-primary-container/40 animate-ping" />
-                  {/* Glass Circle Badge */}
-                  <div className="w-28 h-28 rounded-full bg-white/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(244,114,182,0.45)] flex flex-col items-center justify-center">
-                    <span className="text-[56px] text-primary leading-none -mt-1 font-bold">
-                      {countdown}
-                    </span>
-                    <span className="text-[11px] text-on-surface-variant uppercase tracking-widest mt-1 font-bold">
-                      Giây
-                    </span>
-                  </div>
-                </div>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-30">
+                <span
+                  className="text-5xl sm:text-[72px] text-white leading-none font-black"
+                  style={{
+                    textShadow: "0 4px 20px rgba(0,0,0,0.55)",
+                  }}
+                >
+                  {countdown}
+                </span>
+                <span
+                  className="text-[11px] sm:text-xs text-white/90 uppercase tracking-widest mt-1 font-extrabold"
+                  style={{ textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}
+                >
+                  Giây
+                </span>
               </div>
             )}
 
