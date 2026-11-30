@@ -16,33 +16,6 @@ import {
   MdInfo,
 } from "react-icons/md";
 
-const STRIP_COLORS = [
-  {
-    key: "white",
-    label: "Trắng tinh",
-    className: "bg-white",
-    ring: "ring-primary",
-  },
-  {
-    key: "pink",
-    label: "Hồng pastel",
-    className: "bg-primary-fixed",
-    ring: "ring-primary",
-  },
-  {
-    key: "lilac",
-    label: "Tím lavender",
-    className: "bg-secondary-fixed",
-    ring: "ring-secondary",
-  },
-  {
-    key: "butter",
-    label: "Kem bơ",
-    className: "bg-tertiary-fixed",
-    ring: "ring-tertiary",
-  },
-];
-
 export default function PhotoSelect({
   photos = [],
   selected = [],
@@ -50,16 +23,7 @@ export default function PhotoSelect({
   videoBlob,
   onNext,
   onRetakeAll,
-  stripColor = "white",
-  setStripColor,
 }) {
-  const [localColor, setLocalColor] = useState(stripColor);
-  const activeColor = setStripColor ? stripColor : localColor;
-  const updateColor = (val) => {
-    if (setStripColor) setStripColor(val);
-    else setLocalColor(val);
-  };
-
   // Mini Timelapse Player state
   const videoRef = useRef(null);
   const [videoUrl, setVideoUrl] = useState(null);
@@ -150,9 +114,6 @@ export default function PhotoSelect({
     setSelected(next);
     setDraggedSlot(null);
   };
-
-  const stripBgClass =
-    STRIP_COLORS.find((c) => c.key === activeColor)?.className || "bg-white";
 
   const todayFormatted = (() => {
     const d = new Date();
@@ -422,9 +383,7 @@ export default function PhotoSelect({
             </div>
 
             {/* Physical Korean Photo Strip Frame */}
-            <div
-              className={`w-full p-4 rounded-[3rem] ${stripBgClass} shadow-[0_20px_50px_rgba(244,114,182,0.25)] flex flex-col items-center gap-3 relative overflow-hidden transition-all duration-300`}
-            >
+            <div className="w-full p-4 rounded-[3rem] bg-surface-container-lowest shadow-[0_20px_50px_rgba(244,114,182,0.25)] flex flex-col items-center gap-3 relative overflow-hidden transition-all duration-300">
               {/* Decorative Top Brand Header */}
               <div className="w-full flex items-center justify-between px-1 pt-1 text-on-surface-variant">
                 <span className="text-[11px] tracking-widest uppercase font-bold text-primary">
@@ -489,32 +448,6 @@ export default function PhotoSelect({
                   SEOUL STYLE • BOOTH NO. 04
                 </span>
               </div>
-
-              {/* Strip Color Selector Dots */}
-              <div className="w-full pt-2 flex items-center justify-between px-1">
-                <span className="text-[11px] font-semibold text-on-surface-variant">
-                  Màu nền dải
-                </span>
-                <div className="flex items-center gap-2">
-                  {STRIP_COLORS.map((c) => {
-                    const isCurrent = activeColor === c.key;
-                    return (
-                      <button
-                        key={c.key}
-                        type="button"
-                        onClick={() => updateColor(c.key)}
-                        title={c.label}
-                        aria-label={c.label}
-                        className={`w-5 h-5 rounded-full ${c.className} border border-black/15 transition-transform ${
-                          isCurrent
-                            ? `ring-2 ${c.ring} scale-110`
-                            : "hover:scale-105"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
             </div>
 
             {/* Primary CTA Button */}
@@ -532,7 +465,7 @@ export default function PhotoSelect({
             <p className="text-[11px] text-on-surface-variant text-center flex items-center justify-center gap-1 px-2">
               <MdInfo className="text-[14px] text-primary flex-shrink-0" />
               <span>
-                Ảnh xuất có độ phân giải cao, hỗ trợ in &amp; quét mã QR
+                Ảnh xuất có độ phân giải cao, hỗ trợ in &amp; lưu trực tiếp
               </span>
             </p>
           </div>

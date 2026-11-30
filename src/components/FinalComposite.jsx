@@ -54,6 +54,37 @@ const STICKER_THEMES = [
   },
 ];
 
+const FRAME_COLORS = [
+  {
+    key: "white",
+    label: "Trắng tinh",
+    cardClass: "bg-surface-container-lowest",
+    dotClass: "bg-white",
+    ringClass: "ring-primary",
+  },
+  {
+    key: "pink",
+    label: "Hồng pastel",
+    cardClass: "bg-primary-fixed",
+    dotClass: "bg-primary-fixed",
+    ringClass: "ring-primary",
+  },
+  {
+    key: "lilac",
+    label: "Tím lavender",
+    cardClass: "bg-secondary-fixed",
+    dotClass: "bg-secondary-fixed",
+    ringClass: "ring-secondary",
+  },
+  {
+    key: "butter",
+    label: "Kem bơ",
+    cardClass: "bg-tertiary-fixed",
+    dotClass: "bg-tertiary-fixed",
+    ringClass: "ring-tertiary",
+  },
+];
+
 const FORMAT_OPTIONS = [
   { key: "strip", label: "Filmstrip 1x4" },
   { key: "grid", label: "Grid 2x2" },
@@ -67,6 +98,7 @@ export default function FinalComposite({
   onRestart,
 }) {
   const [themeIdx, setThemeIdx] = useState(0);
+  const [frameColor, setFrameColor] = useState("white");
   const [activeTemplate, setActiveTemplate] = useState(
     template === "grid" ? "grid" : "strip",
   );
@@ -121,6 +153,8 @@ export default function FinalComposite({
   }, [chosenPhotos, activeTemplate]);
 
   const currentTheme = STICKER_THEMES[themeIdx] || STICKER_THEMES[0];
+  const currentFrameColor =
+    FRAME_COLORS.find((c) => c.key === frameColor) || FRAME_COLORS[0];
 
   const timestampLabel = useMemo(() => {
     const d = new Date();
@@ -217,7 +251,9 @@ export default function FinalComposite({
           <div className="relative group">
             <div className="absolute -inset-4 bg-gradient-to-r from-primary-fixed to-secondary-fixed rounded-[3rem] blur-2xl opacity-40 group-hover:opacity-70 transition duration-700" />
 
-            <div className="relative bg-surface-container-lowest p-5 rounded-[2.5rem] shadow-[0_20px_50px_rgba(244,114,182,0.25)] transition-all duration-500 transform rotate-1 group-hover:rotate-0 flex flex-col items-center w-full max-w-[340px] sm:max-w-[380px]">
+            <div
+              className={`relative ${currentFrameColor.cardClass} p-5 rounded-[2.5rem] shadow-[0_20px_50px_rgba(244,114,182,0.25)] transition-all duration-300 transform rotate-1 group-hover:rotate-0 flex flex-col items-center w-full max-w-[340px] sm:max-w-[380px]`}
+            >
               {/* Strip Top Header */}
               <div className="w-full flex items-center justify-between pb-3 px-1 text-primary">
                 <div className="flex items-center gap-1 text-[11px] font-semibold tracking-widest uppercase">
@@ -347,32 +383,61 @@ export default function FinalComposite({
             </div>
           </div>
 
-          {/* Quick Format Toggle */}
-          <div className="flex items-center gap-2 mt-6 bg-surface-container-low px-4 py-2 rounded-full shadow-sm">
-            <span className="text-[11px] font-semibold text-on-surface-variant">
-              Định dạng khung:
-            </span>
-            {FORMAT_OPTIONS.map((fmt) => {
-              const isSelectedFmt = activeTemplate === fmt.key;
-              return (
-                <button
-                  key={fmt.key}
-                  type="button"
-                  onClick={() => setActiveTemplate(fmt.key)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
-                    isSelectedFmt
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-surface hover:bg-surface-container text-on-surface"
-                  }`}
-                >
-                  {fmt.label}
-                </button>
-              );
-            })}
+          {/* Frame Color + Format Controls */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
+            {/* Color Selector */}
+            <div className="flex items-center gap-2.5 bg-surface-container-low px-4 py-2 rounded-full shadow-sm">
+              <span className="text-[11px] font-semibold text-on-surface-variant">
+                Màu khung:
+              </span>
+              <div className="flex items-center gap-2">
+                {FRAME_COLORS.map((c) => {
+                  const active = frameColor === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => setFrameColor(c.key)}
+                      title={c.label}
+                      aria-label={c.label}
+                      className={`w-5 h-5 rounded-full ${c.dotClass} border border-black/15 transition-transform ${
+                        active
+                          ? `ring-2 ${c.ringClass} scale-115`
+                          : "hover:scale-105"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Format Toggle */}
+            <div className="flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-full shadow-sm">
+              <span className="text-[11px] font-semibold text-on-surface-variant">
+                Định dạng khung:
+              </span>
+              {FORMAT_OPTIONS.map((fmt) => {
+                const isSelectedFmt = activeTemplate === fmt.key;
+                return (
+                  <button
+                    key={fmt.key}
+                    type="button"
+                    onClick={() => setActiveTemplate(fmt.key)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                      isSelectedFmt
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-surface hover:bg-surface-container text-on-surface"
+                    }`}
+                  >
+                    {fmt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* RIGHT: Download & Session Actions Panel (No QR) */}
+        {/* RIGHT: Download & Session Actions Panel */}
         <div className="lg:col-span-5 flex flex-col gap-5 w-full">
           <div className="bg-surface-container-lowest/90 backdrop-blur-2xl p-6 rounded-[2.5rem] shadow-[0_20px_50px_rgba(244,114,182,0.2)] flex flex-col gap-3.5 relative overflow-hidden">
             <div className="mb-1">
@@ -442,8 +507,9 @@ export default function FinalComposite({
             <p className="text-[11px] text-on-surface-variant flex items-center gap-1.5 pt-1">
               <MdInfo className="text-[15px] text-primary flex-shrink-0" />
               <span>
-                Đổi định dạng <strong>Filmstrip 1x4</strong> hoặc{" "}
-                <strong>Grid 2x2</strong> để cập nhật ảnh tải xuống tương ứng.
+                Đổi <strong>Màu khung</strong> hoặc{" "}
+                <strong>Định dạng khung</strong> để xem trước ngay trên khung
+                ảnh.
               </span>
             </p>
           </div>
