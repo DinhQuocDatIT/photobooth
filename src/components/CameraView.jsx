@@ -23,10 +23,12 @@ export default function CameraView({ onDone, onChangeTemplate }) {
   const [shotIndex, setShotIndex] = useState(0); // 0: chưa chụp, 1..8: đang chụp tấm thứ i
   const [running, setRunning] = useState(false);
   const [isFlash, setIsFlash] = useState(false);
+  const [statusError, setStatusError] = useState("");
 
   const cancelRef = useRef(false);
 
   useEffect(() => {
+    cancelRef.current = false;
     return () => {
       cancelRef.current = true;
     };
@@ -35,50 +37,85 @@ export default function CameraView({ onDone, onChangeTemplate }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const runSession = async () => {
-    if (!ready || running) return;
+    setStatusError("");
+    if (running) return;
+    if (!ready) {
+      setStatusError("Camera chưa sẵn sàng, hãy đợi 1-2 giây rồi bấm lại.");
+      return;
+    }
+
     cancelRef.current = false;
     setRunning(true);
     setPhotos([]);
     setRecordedBlob(null);
 
-    const capturedList = [];
-    start(streamRef.current);
-
-    for (let i = 0; i < 8; i++) {
-      if (cancelRef.current) return;
-      setShotIndex(i + 1);
-
-      for (let c = 3; c > 0; c--) {
-        if (cancelRef.current) return;
-        setCountdown(c);
-        await wait(1000);
+    let isRecording = false;
+    try {
+      if (streamRef.current) {
+        start(streamRef.current);
+        isRecording = true;
       }
-
-      if (cancelRef.current) return;
-      setCountdown(null);
-
-      setIsFlash(true);
-      const img = capture();
-      if (img) {
-        capturedList.push(img);
-        setPhotos([...capturedList]);
-      }
-
-      await wait(150);
-      setIsFlash(false);
-      await wait(650);
+    } catch (err) {
+      console.warn("MediaRecorder không hỗ trợ trên thiết bị này:", err);
+      isRecording = false;
     }
 
-    const blob = await stop();
-    if (cancelRef.current) return;
+    const capturedList = [];
 
-    setRecordedBlob(blob);
-    setRunning(false);
-    setShotIndex(0);
+    try {
+      for (let i = 0; i < 8; i++) {
+        if (cancelRef.current) return;
+        setShotIndex(i + 1);
 
-    await wait(600);
-    if (!cancelRef.current) {
-      onDone(capturedList, blob);
+        for (let c = 3; c > 0; c--) {
+          if (cancelRef.current) return;
+          setCountdown(c);
+          await wait(1000);
+        }
+
+        if (cancelRef.current) return;
+        setCountdown(null);
+
+        setIsFlash(true);
+        const img = capture();
+        if (img) {
+          capturedList.push(img);
+          setPhotos([...capturedList]);
+        }
+
+        await wait(150);
+        setIsFlash(false);
+        await wait(650);
+      }
+
+      let blob = null;
+      if (isRecording) {
+        try {
+          blob = await stop();
+        } catch (err) {
+          console.warn("Lỗi dừng ghi hình:", err);
+          blob = null;
+        }
+      }
+
+      if (cancelRef.current) return;
+
+      setRecordedBlob(blob);
+      setRunning(false);
+      setShotIndex(0);
+
+      await wait(600);
+      if (!cancelRef.current) {
+        onDone(capturedList, blob);
+      }
+    } catch (err) {
+      console.error("Lỗi phiên chụp:", err);
+      if (!cancelRef.current) {
+        setRunning(false);
+        setCountdown(null);
+        setShotIndex(0);
+        setStatusError("Có lỗi khi chụp ảnh, hãy thử bấm lại.");
+      }
     }
   };
 
@@ -309,7 +346,7 @@ export default function CameraView({ onDone, onChangeTemplate }) {
       {/* Bottom Control Deck Bar */}
       <section className="w-full mt-8 p-5 rounded-[3rem] bg-white/80 backdrop-blur-xl shadow-[0_15px_35px_rgba(244,114,182,0.18)] flex flex-col sm:flex-row items-center justify-between gap-5">
         {/* Center Trigger Shutter Button */}
-        <div className="flex items-center gap-5 w-full sm:w-auto justify-center">
+        <div className="flex flex-col items-center gap-2 w-full sm:w-auto justify-center">
           <button
             type="button"
             onClick={runSession}
@@ -318,12 +355,22 @@ export default function CameraView({ onDone, onChangeTemplate }) {
           >
             <MdPhotoCamera className="text-[28px] group-hover:rotate-12 transition-transform" />
             <span className="text-xl font-bold tracking-tight">
-              {running ? `Đang Chụp (${shotIndex}/8)...` : "Bắt Đầu Chụp 8 Tấm"}
+              {!ready
+                ? "Đang bật camera..."
+                : running
+                  ? `Đang Chụp (${shotIndex}/8)...`
+                  : "Bắt Đầu Chụp 8 Tấm"}
             </span>
-            {!running && (
+            {!running && ready && (
               <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping ml-1" />
             )}
           </button>
+
+          {statusError && (
+            <span className="text-xs font-semibold text-red-600">
+              {statusError}
+            </span>
+          )}
         </div>
 
         {/* Right Next Control */}
